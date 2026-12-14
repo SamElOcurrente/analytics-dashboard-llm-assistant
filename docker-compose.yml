@@ -1,0 +1,32 @@
+name: dashboard
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    volumes: ["./keycloak/realm-dashboard.json:/opt/keycloak/data/import/realm-dashboard.json:ro"]
+    ports: ["8080:8080"]
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # tokens are issued for the public URL, JWKS is fetched over the internal network
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+    volumes: ["${DATA_DIR}:/data:ro"]
+    ports: ["8001:8000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_AUTH_ENABLED: ${AUTH_ENABLED}
+        VITE_KEYCLOAK_URL: ${KEYCLOAK_URL}
+        VITE_KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+        VITE_KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+    ports: ["5173:80"]
+    depends_on: [backend]

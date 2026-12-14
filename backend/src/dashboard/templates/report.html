@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page { size: A4; margin: 18mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1d2733; }
+  h1 { font-size: 18pt; margin-bottom: 0; }
+  .muted { color: #6b7785; }
+  .kpis { display: flex; gap: 12px; margin: 14px 0; }
+  .kpi { border: 1px solid #d5dbe2; border-radius: 6px; padding: 8px 14px; }
+  .kpi b { display: block; font-size: 16pt; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #e3e7ec; padding: 4px 6px; text-align: left; }
+  th { background: #f3f5f8; }
+  img { width: 100%; }
+</style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p class="muted">Generated {{ generated }}</p>
+  <div class="kpis">
+    <div class="kpi"><b>{{ "{:,}".format(summary.rows) }}</b>rows</div>
+    <div class="kpi"><b>{{ summary.columns }}</b>columns</div>
+  </div>
+  <h2>{{ agg }} of {{ metric }} by {{ group_by }}</h2>
+  <img src="{{ chart }}" alt="chart">
+  <table>
+    <tr><th>{{ group_by }}</th><th>{{ agg }}</th></tr>
+    {% for r in rows %}<tr><td>{{ r[group_by] }}</td><td>{{ r.value }}</td></tr>{% endfor %}
+  </table>
+  <h2>Columns</h2>
+  <table>
+    <tr><th>name</th><th>type</th><th>nulls</th><th>distinct</th></tr>
+    {% for c in columns %}<tr><td>{{ c.name }}</td><td>{{ c.dtype }}</td><td>{{ c.nulls }}</td><td>{{ c.n_unique }}</td></tr>{% endfor %}
+  </table>
+</body>
+</html>
